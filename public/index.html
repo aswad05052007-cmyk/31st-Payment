@@ -484,18 +484,53 @@ function continuePayment() {
 }
 
 // UPI PAYMENT
+
 function openUPI(app) {
-
   const upiID = "aswadpatil143@okaxis";
-
   const name = "ASWAD AVINASH PATIL";
 
-  const upiLink =
-    `upi://pay?pa=${upiID}&pn=${encodeURIComponent(name)}&am=${currentAmount}&cu=INR`;
+  const params = new URLSearchParams({
+    pa: upiID,
+    pn: name,
+    am: currentAmount,
+    cu: "INR"
+  });
+
+  const query = params.toString();
+
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  let upiLink = "";
+
+  if (isIOS) {
+    switch (app) {
+      case "gpay":
+        upiLink = `gpay://upi/pay?${query}`;
+        break;
+
+      case "phonepe":
+        upiLink = `phonepe://pay?${query}`;
+        break;
+
+      case "paytm":
+        upiLink = `paytmmp://upi/pay?${query}`;
+        break;
+
+      case "fampay":
+        alert("iPhone वर FamPay direct link उपलब्ध नाही. कृपया QR code वापरा.");
+        return;
+
+      default:
+        alert("Unsupported UPI app.");
+        return;
+    }
+  } else {
+    upiLink = `upi://pay?${query}`;
+  }
 
   window.location.href = upiLink;
-
 }
+
 
 // SCREENSHOT PREVIEW
 document.getElementById("screenshot").addEventListener("change", function() {
