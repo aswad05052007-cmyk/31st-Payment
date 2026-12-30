@@ -1,0 +1,749 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>31st Payment</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  color: #111827;
+  padding: 22px;
+  border-radius: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.logo {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
+
+p {
+  color: #64748b;
+  line-height: 1.5;
+  margin-bottom: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #e2e8f0;
+  color: #111827;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  font-size: 15px;
+}
+
+label {
+  display: block;
+  text-align: left;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.qr {
+  width: 100%;
+  max-width: 230px;
+  margin: 15px auto;
+}
+
+.apps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.apps button {
+  font-size: 14px;
+}
+
+.preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  display: none;
+  margin-top: 10px;
+}
+
+.note {
+  font-size: 12px;
+}
+
+.success {
+  color: #16a34a;
+  font-size: 55px;
+}
+
+/* ADMIN LOGIN SMALL BUTTON */
+.admin-small {
+  width: auto !important;
+  display: inline-block;
+  padding: 5px 9px !important;
+  font-size: 10px !important;
+  font-weight: normal !important;
+  margin-top: 14px !important;
+  opacity: 0.45;
+  border-radius: 5px !important;
+}
+
+/* ADMIN */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+  border: 1px solid #cbd5e1;
+  padding: 6px;
+}
+
+.admin-table th {
+  background: #e2e8f0;
+}
+
+.admin-table select {
+  font-size: 12px;
+  padding: 5px;
+}
+
+.admin-area {
+  overflow-x: auto;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.admin-actions button {
+  font-size: 12px;
+  padding: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="page active">
+
+  <div class="logo">💳</div>
+
+  <h1>नमस्कार!</h1>
+
+  <p>पेमेंट करण्यासाठी खालील बटणावर क्लिक करा.</p>
+
+  <button onclick="showPage('payment')">
+    पेमेंट करा
+  </button>
+
+  <button class="secondary admin-small" onclick="showPage('adminLogin')">
+    Admin Login
+  </button>
+
+</div>
+
+<!-- PAYMENT DETAILS -->
+<div id="payment" class="page">
+
+  <div class="logo">📲</div>
+
+  <h1>पेमेंट करा</h1>
+
+  <label>तुमचे नाव</label>
+
+  <input
+    id="customerName"
+    type="text"
+    placeholder="तुमचे पूर्ण नाव"
+    required
+  >
+
+  <label>पेमेंटची रक्कम (₹)</label>
+
+  <input
+    id="amount"
+    type="number"
+    placeholder="किती पेमेंट करायचे?"
+    min="1"
+    step="0.01"
+    required
+  >
+
+  <button onclick="continuePayment()">
+    पुढे जा
+  </button>
+
+  <button class="secondary" onclick="showPage('home')">
+    मागे जा
+  </button>
+
+</div>
+
+<!-- QR PAGE -->
+<div id="qrPage" class="page">
+
+  <div class="logo">📱</div>
+
+  <h1>QR कोड स्कॅन करा</h1>
+
+  <p>खालील QR कोड वापरून पेमेंट करा.</p>
+
+  <img src="qr.png" class="qr" alt="UPI QR">
+
+  <button onclick="showPage('apps')">
+    पेमेंट करा
+  </button>
+
+  <button class="secondary" onclick="showPage('payment')">
+    मागे जा
+  </button>
+
+</div>
+
+<!-- UPI APPS -->
+<div id="apps" class="page">
+
+  <div class="logo">📱</div>
+
+  <h1>UPI ॲप निवडा</h1>
+
+  <p>पेमेंट करण्यासाठी तुमचे ॲप निवडा.</p>
+
+  <div class="apps">
+
+    <button onclick="openUPI('gpay')">
+      Google Pay
+    </button>
+
+    <button onclick="openUPI('phonepe')">
+      PhonePe
+    </button>
+
+    <button onclick="openUPI('paytm')">
+      Paytm
+    </button>
+
+    <button onclick="openUPI('fampay')">
+      FamPay
+    </button>
+
+  </div>
+
+  <p class="note">
+    पेमेंट पूर्ण झाल्यावर वेबसाइटवर परत या.
+  </p>
+
+  <button onclick="showPage('proof')">
+    मी पेमेंट केले
+  </button>
+
+  <button class="secondary" onclick="showPage('qrPage')">
+    मागे जा
+  </button>
+
+</div>
+
+<!-- PAYMENT PROOF -->
+<div id="proof" class="page">
+
+  <div class="logo">🧾</div>
+
+  <h1>पेमेंटची माहिती</h1>
+
+  <form id="paymentForm">
+
+    <label>तुमचे नाव</label>
+
+    <input id="proofName" readonly>
+
+    <label>पेमेंटची रक्कम</label>
+
+    <input id="proofAmount" readonly>
+
+    <label>UTR नंबर</label>
+
+    <input
+      id="utr"
+      type="text"
+      placeholder="UTR नंबर टाका"
+      maxlength="30"
+      required
+    >
+
+    <label>पेमेंटचा स्क्रीनशॉट</label>
+
+    <input
+      id="screenshot"
+      type="file"
+      accept="image/*"
+      required
+    >
+
+    <img id="imagePreview" class="preview">
+
+    <button type="submit">
+      सबमिट करा
+    </button>
+
+  </form>
+
+  <button class="secondary" onclick="showPage('apps')">
+    मागे जा
+  </button>
+
+</div>
+
+<!-- SUCCESS -->
+<div id="success" class="page">
+
+  <div class="success">✓</div>
+
+  <h1>माहिती प्राप्त झाली!</h1>
+
+  <p>
+    तुमच्या पेमेंटची माहिती सबमिट झाली आहे.
+    पडताळणी झाल्यानंतर पुढील प्रक्रिया केली जाईल.
+  </p>
+
+  <button onclick="showPage('home')">
+    मुख्य पृष्ठावर जा
+  </button>
+
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLogin" class="page">
+
+  <div class="logo">🔐</div>
+
+  <h1>Admin Login</h1>
+
+  <input
+    id="adminUsername"
+    placeholder="Username"
+    autocomplete="username"
+  >
+
+  <input
+    id="adminPassword"
+    type="password"
+    placeholder="Password"
+    autocomplete="current-password"
+  >
+
+  <button onclick="adminLogin()">
+    Login
+  </button>
+
+  <button class="secondary" onclick="showPage('home')">
+    मागे जा
+  </button>
+
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="page">
+
+  <h1>Admin Dashboard</h1>
+
+  <p>Payment Records</p>
+
+  <button onclick="downloadExcel()">
+    📥 Excel Download
+  </button>
+
+  <button class="secondary" onclick="loadPayments()">
+    🔄 Refresh
+  </button>
+
+  <div class="admin-area">
+
+    <table class="admin-table">
+
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Amount</th>
+          <th>UTR</th>
+          <th>Date</th>
+          <th>Screenshot</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody id="paymentRecords"></tbody>
+
+    </table>
+
+  </div>
+
+  <button class="secondary" onclick="adminLogout()">
+    Logout
+  </button>
+
+</div>
+
+</div>
+
+<script>
+
+let currentName = "";
+let currentAmount = "";
+
+function showPage(pageId) {
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(pageId).classList.add("active");
+
+}
+
+// CONTINUE PAYMENT
+function continuePayment() {
+
+  currentName = document.getElementById("customerName").value.trim();
+
+  currentAmount = document.getElementById("amount").value;
+
+  if (!currentName) {
+    alert("कृपया तुमचे नाव टाका.");
+    return;
+  }
+
+  if (!currentAmount || Number(currentAmount) <= 0) {
+    alert("कृपया योग्य रक्कम टाका.");
+    return;
+  }
+
+  document.getElementById("proofName").value = currentName;
+
+  document.getElementById("proofAmount").value = "₹" + currentAmount;
+
+  showPage("qrPage");
+
+}
+
+// UPI PAYMENT
+function openUPI(app) {
+
+  const upiID = "aswadpatil143@okaxis";
+
+  const name = "ASWAD AVINASH PATIL";
+
+  const upiLink =
+    `upi://pay?pa=${upiID}&pn=${encodeURIComponent(name)}&am=${currentAmount}&cu=INR`;
+
+  window.location.href = upiLink;
+
+}
+
+// SCREENSHOT PREVIEW
+document.getElementById("screenshot").addEventListener("change", function() {
+
+  const file = this.files[0];
+
+  const preview = document.getElementById("imagePreview");
+
+  if (file) {
+
+    if (!file.type.startsWith("image/")) {
+      alert("कृपया इमेज अपलोड करा.");
+      this.value = "";
+      return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+
+    preview.style.display = "block";
+
+  }
+
+});
+
+// PAYMENT SUBMIT
+document.getElementById("paymentForm").addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const screenshot = document.getElementById("screenshot").files[0];
+
+  const utr = document.getElementById("utr").value.trim();
+
+  if (!screenshot || !utr) {
+    alert("UTR आणि स्क्रीनशॉट आवश्यक आहेत.");
+    return;
+  }
+
+  const formData = new FormData();
+
+  formData.append("customerName", currentName);
+
+  formData.append("amount", currentAmount);
+
+  formData.append("utr", utr);
+
+  formData.append("screenshot", screenshot);
+
+  try {
+
+    const response = await fetch("/api/payments", {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "Submission failed");
+    }
+
+    showPage("success");
+
+    document.getElementById("paymentForm").reset();
+
+  } catch (error) {
+
+    alert(error.message);
+
+  }
+
+});
+
+// ADMIN LOGIN
+async function adminLogin() {
+
+  const username = document.getElementById("adminUsername").value;
+
+  const password = document.getElementById("adminPassword").value;
+
+  try {
+
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.message);
+      return;
+    }
+
+    showPage("adminDashboard");
+
+    loadPayments();
+
+  } catch (error) {
+
+    alert("Server connection error.");
+
+  }
+
+}
+
+// ADMIN LOAD PAYMENTS
+async function loadPayments() {
+
+  const response = await fetch("/api/admin/payments");
+
+  if (!response.ok) {
+    alert("Please login again.");
+    showPage("adminLogin");
+    return;
+  }
+
+  const payments = await response.json();
+
+  const tbody = document.getElementById("paymentRecords");
+
+  tbody.innerHTML = "";
+
+  payments.forEach(payment => {
+
+    const row = document.createElement("tr");
+
+    const nameCell = document.createElement("td");
+
+    nameCell.textContent = payment.customerName;
+
+    const amountCell = document.createElement("td");
+
+    amountCell.textContent = "₹" + payment.amount;
+
+    const utrCell = document.createElement("td");
+
+    utrCell.textContent = payment.utr;
+
+    const dateCell = document.createElement("td");
+
+    dateCell.textContent = payment.date;
+
+    const imageCell = document.createElement("td");
+
+    const imageButton = document.createElement("button");
+
+    imageButton.textContent = "View SS";
+
+    imageButton.onclick = () => {
+
+      window.open(
+        "/api/admin/screenshot/" + encodeURIComponent(payment.screenshot),
+        "_blank"
+      );
+
+    };
+
+    imageCell.appendChild(imageButton);
+
+    const statusCell = document.createElement("td");
+
+    const statusSelect = document.createElement("select");
+
+    ["Pending", "Verified", "Rejected"].forEach(status => {
+
+      const option = document.createElement("option");
+
+      option.value = status;
+
+      option.textContent = status;
+
+      if (payment.status === status) {
+        option.selected = true;
+      }
+
+      statusSelect.appendChild(option);
+
+    });
+
+    statusSelect.onchange = () => {
+
+      updateStatus(payment.id, statusSelect.value);
+
+    };
+
+    statusCell.appendChild(statusSelect);
+
+    row.appendChild(nameCell);
+
+    row.appendChild(amountCell);
+
+    row.appendChild(utrCell);
+
+    row.appendChild(dateCell);
+
+    row.appendChild(imageCell);
+
+    row.appendChild(statusCell);
+
+    tbody.appendChild(row);
+
+  });
+
+}
+
+// UPDATE STATUS
+async function updateStatus(id, status) {
+
+  const response = await fetch("/api/admin/status/" + id, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ status })
+  });
+
+  if (!response.ok) {
+    alert("Status update failed.");
+    return;
+  }
+
+  alert("Status updated!");
+
+}
+
+// EXCEL DOWNLOAD
+function downloadExcel() {
+
+  window.location.href = "/api/admin/excel";
+
+}
+
+// ADMIN LOGOUT
+async function adminLogout() {
+
+  await fetch("/api/admin/logout", {
+    method: "POST"
+  });
+
+  showPage("home");
+
+}
+
+</script>
+
+</body>
+</html>
