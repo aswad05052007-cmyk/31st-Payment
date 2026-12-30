@@ -484,16 +484,20 @@ function continuePayment() {
 }
 
 // UPI PAYMENT
-
 function openUPI(app) {
   const upiID = "aswadpatil143@okaxis";
   const name = "ASWAD AVINASH PATIL";
 
+  const transactionRef =
+    "PAY31" + Date.now().toString();
+
   const params = new URLSearchParams({
     pa: upiID,
     pn: name,
-    am: currentAmount,
-    cu: "INR"
+    am: Number(currentAmount).toFixed(2),
+    cu: "INR",
+    tr: transactionRef,
+    tn: "31st Payment"
   });
 
   const query = params.toString();
@@ -530,7 +534,6 @@ function openUPI(app) {
 
   window.location.href = upiLink;
 }
-
 
 // SCREENSHOT PREVIEW
 document.getElementById("screenshot").addEventListener("change", function() {
